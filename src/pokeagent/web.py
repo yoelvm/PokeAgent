@@ -13,6 +13,7 @@ from pokeagent.service import PokedexService
 from pokeagent.stat_calculator import calculate_pokemon_stats
 from pokeagent.team_service import TeamService
 from pokeagent.legality_service import LegalityService
+from pokeagent.team_io_service import TeamIOService
 
 
 TYPE_COLORS = {
@@ -827,9 +828,152 @@ def render_pokemon_profile(
 def render_team_builder(
     team_service: TeamService,
     legality_service: LegalityService,
- ) -> None:
+    team_io_service: TeamIOService,
+) -> None:
     """Render the Team Builder tab."""
     st.subheader("Team Builder")
+
+    # ---------------------------------------------------------
+    # TEAM IMPORT / EXPORT
+    # ---------------------------------------------------------
+
+    st.write("### Import / Export Team")
+
+    team = st.session_state.team
+
+    export_json = (
+        team_io_service.export_team(
+            team
+        )
+    )
+
+    st.download_button(
+        label="Export Team",
+        data=export_json,
+        file_name="pokeagent_team.json",
+        mime="application/json",
+        use_container_width=True,
+    )
+
+    team_text = (
+        team_io_service.export_team_text(
+            team
+        )
+    )
+
+    st.download_button(
+        label="Export Team Text",
+        data=team_text,
+        file_name="pokeagent_team.txt",
+        mime="text/plain",
+        use_container_width=True,
+    )
+
+    with st.expander(
+        "View / Copy Team Text"
+    ):
+        st.code(
+            team_text
+            if team_text
+            else "Team is empty.",
+            language=None,
+        )
+        
+    st.write("### Import Team Text")
+
+    imported_team_text = st.text_area(
+        "Paste Team Text",
+        placeholder=(
+            "Example:\n\n"
+            "Garchomp @ Leftovers\n"
+            "Ability: Rough Skin\n"
+            "Level: 50\n"
+            "EVs: 252 Atk / 4 SpD / 252 Spe\n"
+            "Jolly Nature\n"
+            "- Earthquake\n"
+            "- Dragon Claw"
+        ),
+        height=220,
+        key="team_text_import",
+    )
+
+    if st.button(
+        "Import Text Team",
+        key="import_text_team",
+        use_container_width=True,
+    ):
+        if not imported_team_text.strip():
+            st.warning(
+                "Please paste a team first."
+            )
+
+        else:
+            try:
+                imported_team = (
+                    team_io_service
+                    .import_team_text(
+                        imported_team_text
+                    )
+                )
+
+                st.session_state.team = (
+                    imported_team
+                )
+
+                st.success(
+                    "Text team imported successfully."
+                )
+
+                st.rerun()
+
+            except ValueError as exc:
+                st.error(
+                    f"Could not import text team: {exc}"
+                )
+
+    uploaded_team = st.file_uploader(
+        "Import Team",
+        type=["json"],
+        key="team_json_import",
+    )
+
+    if uploaded_team is not None:
+        if st.button(
+            "Load Imported Team",
+            key="load_imported_team",
+            use_container_width=True,
+        ):
+            try:
+                json_text = (
+                    uploaded_team
+                    .getvalue()
+                    .decode("utf-8")
+                )
+
+                imported_team = (
+                    team_io_service
+                    .import_team(
+                        json_text
+                    )
+                )
+
+                st.session_state.team = (
+                    imported_team
+                )
+
+                st.success(
+                    "Team imported successfully."
+                )
+
+                st.rerun()
+
+            except (
+                UnicodeDecodeError,
+                ValueError,
+            ) as exc:
+                st.error(
+                    f"Could not import team: {exc}"
+                )
 
     team = st.session_state.team
 
@@ -2188,6 +2332,7 @@ def main() -> None:
     ability_service = AbilityService()
     game_data_service = GameDataService()
     legality_service = LegalityService()
+    team_io_service = TeamIOService()
 
     if "selected_pokemon_id" not in st.session_state:
         st.session_state.selected_pokemon_id = None
@@ -2337,8 +2482,9 @@ def main() -> None:
 
     with team_tab:
         render_team_builder(
-          team_service,
-          legality_service,
+        team_service,
+        legality_service,
+        team_io_service,
     )
 
     # ---------------------------------------------------------
