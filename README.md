@@ -95,6 +95,14 @@ This project is designed as a foundation for future features such as a visual we
 - Complete Pokémon set validation
 - Complete team legality validation
 - Error and warning severity system
+- Team import and export
+- JSON team export
+- JSON team import with validation
+- Human-readable competitive team export
+- Human-readable team import
+- Team format versioning
+- Validation for malformed imports
+- Full competitive set restoration
 
 ## Requirements
 
@@ -203,7 +211,12 @@ The web interface currently supports:
 - Team-level legality summary
 - Error and warning counters
 - Expandable legality details for each team member
-
+- Export Team button
+- Export Team Text button
+- View / Copy Team Text
+- Import JSON team files
+- Paste and import readable team text
+- Restore Pokémon, abilities, items, levels, natures, IVs, EVs and moves
 
 ## Commands
 

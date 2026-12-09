@@ -187,6 +187,30 @@ class Team:
         return self.sets.get(
             pokemon_id
         )
+        
+    def to_dict(self) -> dict[str, Any]:
+        """Convert the complete team to serializable data."""
+        serialized_sets = []
+
+        for member in self.members:
+            pokemon_set = self.get_set(
+                member.id
+            )
+
+            if pokemon_set is None:
+                raise ValueError(
+                    f"{member.name} does not have "
+                    "an associated Pokémon set."
+                )
+
+            serialized_sets.append(
+                pokemon_set.to_dict()
+            )
+
+        return {
+            "format_version": 1,
+            "team": serialized_sets,
+        }
 
     def clear(self) -> None:
         """Remove all Pokémon and their sets."""
@@ -285,6 +309,59 @@ class PokemonSet:
                 for stat_name
                 in self.pokemon.stats
             }
+    def to_dict(self) -> dict[str, Any]:
+        """Convert the Pokémon set to serializable data."""
+        return {
+            "pokemon_id": self.pokemon.id,
+            "level": self.level,
+            "nature": self.nature,
+            "ability": self.ability,
+            "item": self.item,
+            "moves": list(self.moves),
+            "ivs": dict(self.training.ivs),
+            "evs": dict(self.training.evs),
+        }
+
+    @classmethod
+    def from_dict(
+        cls,
+        data: dict[str, Any],
+        pokemon: Pokemon,
+    ) -> PokemonSet:
+        """Create a Pokémon set from serialized data."""
+        training = StatTraining(
+            ivs=dict(
+                data.get("ivs", {})
+            ),
+            evs=dict(
+                data.get("evs", {})
+            ),
+        )
+
+        return cls(
+            pokemon=pokemon,
+            level=data.get(
+                "level",
+                50,
+            ),
+            nature=data.get(
+                "nature",
+                "hardy",
+            ),
+            ability=data.get(
+                "ability",
+            ),
+            item=data.get(
+                "item",
+            ),
+            moves=list(
+                data.get(
+                    "moves",
+                    [],
+                )
+            ),
+            training=training,
+        )
 
 @dataclass
 class LegalityIssue:
