@@ -103,6 +103,15 @@ This project is designed as a foundation for future features such as a visual we
 - Team format versioning
 - Validation for malformed imports
 - Full competitive set restoration
+- Natural-language PokeAgent assistant
+- Pokémon lookup through conversational requests
+- Move, ability and item lookup
+- Type and generation browsing through natural language
+- Team Builder actions through chat
+- Team inspection and shared weakness queries
+- Team legality checks through natural language
+- Help and ambiguity handling
+- Conversational responses for supported requests
 
 ## Requirements
 
@@ -217,6 +226,12 @@ The web interface currently supports:
 - Import JSON team files
 - Paste and import readable team text
 - Restore Pokémon, abilities, items, levels, natures, IVs, EVs and moves
+- Dedicated Agent chat tab
+- Natural-language Pokémon queries
+- Natural-language Team Builder controls
+- Shared state between Agent and Team Builder
+- Conversational legality checks
+- Chat history during the current session
 
 ## Commands
 

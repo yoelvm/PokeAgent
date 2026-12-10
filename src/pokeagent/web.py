@@ -14,6 +14,7 @@ from pokeagent.stat_calculator import calculate_pokemon_stats
 from pokeagent.team_service import TeamService
 from pokeagent.legality_service import LegalityService
 from pokeagent.team_io_service import TeamIOService
+from pokeagent.agent_service import AgentService
 
 
 TYPE_COLORS = {
@@ -823,7 +824,93 @@ def render_pokemon_profile(
         use_container_width=True,
         hide_index=True,
     )
+def render_agent_tab(
+    agent_service: AgentService,
+) -> None:
+    """Render the natural-language PokeAgent chat."""
+    st.subheader("PokeAgent")
 
+    st.caption(
+        "Ask about Pokémon, moves, abilities, items, "
+        "types, generations, your team or legality."
+    )
+
+    if "agent_messages" not in st.session_state:
+        st.session_state.agent_messages = [
+            {
+                "role": "assistant",
+                "content": (
+                    "Hi! I'm PokeAgent. "
+                    "You can ask me about Pokémon or "
+                    "control your current team using "
+                    "natural language."
+                ),
+            }
+        ]
+
+    # ---------------------------------------------------------
+    # CHAT HISTORY
+    # ---------------------------------------------------------
+
+    for message in st.session_state.agent_messages:
+        with st.chat_message(
+            message["role"]
+        ):
+            st.write(
+                message["content"]
+            )
+
+    # ---------------------------------------------------------
+    # USER INPUT
+    # ---------------------------------------------------------
+
+    prompt = st.chat_input(
+        "Ask PokeAgent something..."
+    )
+
+    if not prompt:
+        return
+
+    st.session_state.agent_messages.append(
+        {
+            "role": "user",
+            "content": prompt,
+        }
+    )
+
+    with st.chat_message("user"):
+        st.write(
+            prompt
+        )
+
+    try:
+        with st.spinner(
+            "PokeAgent is thinking..."
+        ):
+            response = agent_service.respond(
+                prompt,
+                st.session_state.team,
+            )
+
+    except (
+        PokeAPIError,
+        ValueError,
+    ) as exc:
+        response = (
+            f"I could not complete that request: {exc}"
+        )
+
+    st.session_state.agent_messages.append(
+        {
+            "role": "assistant",
+            "content": response,
+        }
+    )
+
+    with st.chat_message("assistant"):
+        st.write(
+            response
+        )
 
 def render_team_builder(
     team_service: TeamService,
@@ -2333,6 +2420,7 @@ def main() -> None:
     game_data_service = GameDataService()
     legality_service = LegalityService()
     team_io_service = TeamIOService()
+    agent_service = AgentService()
 
     if "selected_pokemon_id" not in st.session_state:
         st.session_state.selected_pokemon_id = None
@@ -2356,22 +2444,24 @@ def main() -> None:
     st.caption("National Pokédex")
 
     (
-        pokedex_tab,
-        team_tab,
-        moves_tab,
-        abilities_tab,
-        games_tab,
-        items_tab,
-    ) = st.tabs(
-        [
-            "Pokédex",
-            "Team Builder",
-            "Moves",
-            "Abilities",
-            "Games",
-            "Items",
-        ]
-    )
+       pokedex_tab,
+       team_tab,
+       moves_tab,
+       abilities_tab,
+       games_tab,
+       items_tab,
+       agent_tab,
+) = st.tabs(
+    [
+        "Pokédex",
+        "Team Builder",
+        "Moves",
+        "Abilities",
+        "Games",
+        "Items",
+        "Agent",
+    ]
+)
 
     # ---------------------------------------------------------
     # POKÉDEX TAB
@@ -2521,6 +2611,14 @@ def main() -> None:
     with items_tab:
         render_items_tab(
             item_service
+        )
+    # ---------------------------------------------------------
+    # AGENT TAB
+    # ---------------------------------------------------------
+
+    with agent_tab:
+        render_agent_tab(
+            agent_service
         )
 
 

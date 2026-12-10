@@ -533,4 +533,24 @@ class GameVersionGroup:
                 for version in data["versions"]
             ],
         )
+@dataclass
+class AgentIntent:
+    """Represent a structured natural-language agent request."""
+
+    intent: str
+    entities: dict[str, Any] = field(
+        default_factory=dict
+    )
+    original_text: str = ""
+
+    def get(
+        self,
+        key: str,
+        default: Any = None,
+    ) -> Any:
+        """Return one extracted entity."""
+        return self.entities.get(
+            key,
+            default,
+        )
     
