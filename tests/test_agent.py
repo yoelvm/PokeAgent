@@ -293,3 +293,34 @@ def test_unknown_request_returns_fallback() -> None:
         "I did not understand that request yet"
         in response
     )
+def test_resolve_scarlet_violet_alias() -> None:
+    service = AgentService()
+
+    assert (
+        service._resolve_game(
+            "Scarlet Violet"
+        )
+        == "scarlet-violet"
+    )
+
+
+def test_resolve_legends_arceus_alias() -> None:
+    service = AgentService()
+
+    assert (
+        service._resolve_game(
+            "Legends Arceus"
+        )
+        == "legends-arceus"
+    )
+
+
+def test_resolve_lets_go_alias() -> None:
+    service = AgentService()
+
+    assert (
+        service._resolve_game(
+            "Let's Go Pikachu / Eevee"
+        )
+        == "lets-go-pikachu-lets-go-eevee"
+    )

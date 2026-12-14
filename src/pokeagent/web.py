@@ -6,7 +6,7 @@ from pokeagent.ability_service import AbilityService
 from pokeagent.api import PokeAPIError
 from pokeagent.game_data_service import GameDataService
 from pokeagent.item_service import ItemService
-from pokeagent.models import StatTraining, Team
+from pokeagent.models import Team
 from pokeagent.move_service import MoveService
 from pokeagent.natures import NATURES
 from pokeagent.service import PokedexService
@@ -15,6 +15,7 @@ from pokeagent.team_service import TeamService
 from pokeagent.legality_service import LegalityService
 from pokeagent.team_io_service import TeamIOService
 from pokeagent.agent_service import AgentService
+from pokeagent.constants import VERSION_GROUP_OPTIONS
 
 
 TYPE_COLORS = {
@@ -36,30 +37,6 @@ TYPE_COLORS = {
     "dark": "#705746",
     "steel": "#B7B7CE",
     "fairy": "#D685AD",
-}
-
-VERSION_GROUP_OPTIONS = {
-    "Red / Blue": "red-blue",
-    "Yellow": "yellow",
-    "Gold / Silver": "gold-silver",
-    "Crystal": "crystal",
-    "Ruby / Sapphire": "ruby-sapphire",
-    "Emerald": "emerald",
-    "FireRed / LeafGreen": "firered-leafgreen",
-    "Diamond / Pearl": "diamond-pearl",
-    "Platinum": "platinum",
-    "HeartGold / SoulSilver": "heartgold-soulsilver",
-    "Black / White": "black-white",
-    "Black 2 / White 2": "black-2-white-2",
-    "X / Y": "x-y",
-    "Omega Ruby / Alpha Sapphire": "omega-ruby-alpha-sapphire",
-    "Sun / Moon": "sun-moon",
-    "Ultra Sun / Ultra Moon": "ultra-sun-ultra-moon",
-    "Let's Go Pikachu / Eevee": "lets-go-pikachu-lets-go-eevee",
-    "Sword / Shield": "sword-shield",
-    "Brilliant Diamond / Shining Pearl": "brilliant-diamond-shining-pearl",
-    "Legends: Arceus": "legends-arceus",
-    "Scarlet / Violet": "scarlet-violet",
 }
 
 GAME_AVAILABILITY_OPTIONS = {
@@ -441,9 +418,9 @@ def render_generation_browser(
             ),
             format_func=lambda pokemon_id: (
                 f"#{pokemon_id:04d} "
-                f"{format_label(
+                + format_label(
                     generation_names[pokemon_id]
-                )}"
+                )
             ),
             key="generation_result_pokemon",
         )
