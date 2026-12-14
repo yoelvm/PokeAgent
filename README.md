@@ -112,6 +112,16 @@ This project is designed as a foundation for future features such as a visual we
 - Team legality checks through natural language
 - Help and ambiguity handling
 - Conversational responses for supported requests
+### Final cleanup and stabilization
+
+- Centralized shared constants and game aliases
+- Improved game alias resolution
+- Added support for Legends: Arceus and Let's Go aliases
+- Removed unused imports
+- Improved Python 3.11 compatibility
+- Reviewed error handling across services
+- Verified the full Streamlit interface
+- Expanded the automated test suite to 98 tests
 
 ## Requirements
 
@@ -382,10 +392,6 @@ Pokémon data is sourced from PokéAPI and simplified before being stored locall
 
 Planned future improvements include:
 
-- Additional search and filtering options
-- Johto and later generations
-- Pokémon legality tools
-- AI-powered natural-language interaction
 
 ## License
 

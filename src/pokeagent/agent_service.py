@@ -15,80 +15,10 @@ from pokeagent.models import (
 from pokeagent.service import PokedexService
 from pokeagent.team_service import TeamService
 from pokeagent.legality_service import LegalityService
-
-TYPE_ALIASES = {
-    "normal": "normal",
-    "fuego": "fire",
-    "fire": "fire",
-    "agua": "water",
-    "water": "water",
-    "electrico": "electric",
-    "electrica": "electric",
-    "electric": "electric",
-    "planta": "grass",
-    "grass": "grass",
-    "hielo": "ice",
-    "ice": "ice",
-    "lucha": "fighting",
-    "fighting": "fighting",
-    "veneno": "poison",
-    "poison": "poison",
-    "tierra": "ground",
-    "ground": "ground",
-    "volador": "flying",
-    "flying": "flying",
-    "psiquico": "psychic",
-    "psychic": "psychic",
-    "bicho": "bug",
-    "bug": "bug",
-    "roca": "rock",
-    "rock": "rock",
-    "fantasma": "ghost",
-    "ghost": "ghost",
-    "dragon": "dragon",
-    "siniestro": "dark",
-    "dark": "dark",
-    "acero": "steel",
-    "steel": "steel",
-    "hada": "fairy",
-    "fairy": "fairy",
-}
-GAME_ALIASES = {
-    "red blue": "red-blue",
-    "red-blue": "red-blue",
-    "yellow": "yellow",
-    "gold silver": "gold-silver",
-    "gold-silver": "gold-silver",
-    "crystal": "crystal",
-    "ruby sapphire": "ruby-sapphire",
-    "ruby-sapphire": "ruby-sapphire",
-    "emerald": "emerald",
-    "firered leafgreen": "firered-leafgreen",
-    "firered-leafgreen": "firered-leafgreen",
-    "diamond pearl": "diamond-pearl",
-    "diamond-pearl": "diamond-pearl",
-    "platinum": "platinum",
-    "heartgold soulsilver": "heartgold-soulsilver",
-    "heartgold-soulsilver": "heartgold-soulsilver",
-    "black white": "black-white",
-    "black-white": "black-white",
-    "black 2 white 2": "black-2-white-2",
-    "black-2-white-2": "black-2-white-2",
-    "x y": "x-y",
-    "x-y": "x-y",
-    "omega ruby alpha sapphire": (
-        "omega-ruby-alpha-sapphire"
-    ),
-    "sun moon": "sun-moon",
-    "sun-moon": "sun-moon",
-    "ultra sun ultra moon": (
-        "ultra-sun-ultra-moon"
-    ),
-    "sword shield": "sword-shield",
-    "sword-shield": "sword-shield",
-    "scarlet violet": "scarlet-violet",
-    "scarlet-violet": "scarlet-violet",
-}
+from pokeagent.constants import (
+    GAME_ALIASES,
+    TYPE_ALIASES,
+)
 
 
 class AgentService:
@@ -1461,20 +1391,21 @@ class AgentService:
     def _resolve_game(
         self,
         game: str,
-    ) -> str | None:
-        """Resolve a natural-language game name."""
+     ) -> str | None:
         normalized = (
             game.strip()
             .lower()
             .replace("/", " ")
+            .replace(":", "")
+            .replace("'", "")
         )
 
         normalized = re.sub(
-            r"\s+",
-            " ",
-            normalized,
+           r"\s+",
+           " ",
+           normalized,
         )
 
         return GAME_ALIASES.get(
-            normalized
+          normalized
         )
